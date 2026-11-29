@@ -23,7 +23,6 @@ Actualmente contamos con la base funcional de la plataforma, enfocada en la iden
 - **Autenticación con Spotify:** Inicio de sesión mediante OAuth 2.0 y gestión segura de sesiones.
 - **Perfil musical:** Extracción y visualización de los artistas principales del usuario.
 - **Geolocalización base:** Servicios iniciales en el backend para la detección de ubicación.
-- **Infraestructura y calidad:** Entorno de base de datos contenerizado, pruebas automatizadas y flujo de integración continua.
 
 ### 🎯 Nuestro Futuro
 Para consolidar el producto final, las siguientes iteraciones estarán enfocadas en la conexión con un catálogo real de eventos y la personalización musical y geográfica de cada usuario:
@@ -33,10 +32,12 @@ Para consolidar el producto final, las siguientes iteraciones estarán enfocadas
 - **Recomendaciones musicales:** Integración con Last.fm API para sugerir artistas similares y ampliar el descubrimiento de eventos.
 
 ## 🛠️ Tecnologías
-* **Backend:** Python con FastAPI
-* **Frontend:** JavaScript
-* **Base de Datos:** PostgreSQL
-* **Herramientas de Pruebas:** Postman
+| Capa | Tecnologías | Responsabilidad |
+| :--- | :--- | :--- |
+| **Frontend** | React, Vite, JavaScript | Interfaz de usuario y consumo de la API |
+| **Backend** | Python, FastAPI, Uvicorn | API REST, autenticación e integración con servicios externos |
+| **Base de Datos** | PostgreSQL, Docker Compose | Persistencia de usuarios y sesiones encriptadas |
+| **Calidad y CI/CD** | Pytest, Postman, GitHub Actions | Pruebas automatizadas, validación de API y flujos de integración |
 
 ### 🔌 Servicios Externos (APIs)
 * **[Spotify Web API](https://developer.spotify.com/documentation/web-api):** Autenticación OAuth 2.0 y extracción del historial musical de los usuarios.
