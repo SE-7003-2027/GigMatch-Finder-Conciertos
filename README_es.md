@@ -2,7 +2,7 @@
   <h1>🎸 GigMatch</h1>
   <p><em>"En un mundo donde todo está siendo digitalizado, ¡no olvides la magia de la música en vivo!"</em></p>
   
-  [![Estado](https://img.shields.io/badge/Estado-Diseño%20de%20Arquitectura-blue.svg)](#-estado-del-proyecto)
+  [![Estado](https://img.shields.io/badge/Estado-En%20Desarrollo-yellow.svg)](#-estado-del-proyecto)
   [![English](https://img.shields.io/badge/Readme-English-blueviolet.svg)](README.md)
 </div>
 
@@ -15,7 +15,22 @@ En cada pasión, existe un artista que te inspira. **GigMatch** nace con el obje
 ---
 
 ## 🚀 Estado del Proyecto
-Actualmente en fase de diseño de requerimientos y planificación de la arquitectura.
+**GigMatch** se encuentra en **desarrollo activo** bajo un enfoque de Producto Mínimo Viable (MVP), construyendo de forma iterativa la experiencia para conectar a los usuarios con la música en vivo.
+
+### 📍 Nuestro Presente
+Actualmente contamos con la base funcional de la plataforma, enfocada en la identidad del usuario y la comunicación entre servicios:
+
+- **Autenticación con Spotify:** Inicio de sesión mediante OAuth 2.0 y gestión segura de sesiones.
+- **Perfil musical:** Extracción y visualización de los artistas principales del usuario.
+- **Geolocalización base:** Servicios iniciales en el backend para la detección de ubicación.
+- **Infraestructura y calidad:** Entorno de base de datos contenerizado, pruebas automatizadas y flujo de integración continua.
+
+### 🎯 Nuestro Futuro
+Para consolidar el producto final, las siguientes iteraciones estarán enfocadas en la conexión con un catálogo real de eventos y la personalización musical y geográfica de cada usuario:
+
+- **Próximos conciertos:** Conexión con Ticketmaster Discovery API y flujo completo para la consulta y compra de boletos.
+- **Interfaz de ubicación:** Controles en el frontend para gestionar la ubicación y preferencias geográficas.
+- **Recomendaciones musicales:** Integración con Last.fm API para sugerir artistas similares y ampliar el descubrimiento de eventos.
 
 ## 🛠️ Tecnologías
 * **Backend:** Python con FastAPI
