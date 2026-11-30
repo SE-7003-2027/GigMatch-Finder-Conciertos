@@ -22,13 +22,12 @@ Actualmente contamos con la base funcional de la plataforma, enfocada en la iden
 
 - **Autenticación con Spotify:** Inicio de sesión mediante OAuth 2.0 y gestión segura de sesiones.
 - **Perfil musical:** Extracción y visualización de los artistas principales del usuario.
-- **Geolocalización base:** Servicios iniciales en el backend para la detección de ubicación.
+- **Geolocalización:** Servicios para la detección de ubicación automática y preferencia manual para gestionar las preferencias geográficas.
 
 ### 🎯 Nuestro Futuro
 Para consolidar el producto final, las siguientes iteraciones estarán enfocadas en la conexión con un catálogo real de eventos y la personalización musical y geográfica de cada usuario:
 
 - **Próximos conciertos:** Conexión con Ticketmaster Discovery API y flujo completo para la consulta y compra de boletos.
-- **Interfaz de ubicación:** Controles en el frontend para gestionar la ubicación y preferencias geográficas.
 - **Recomendaciones musicales:** Integración con Last.fm API para sugerir artistas similares y ampliar el descubrimiento de eventos.
 
 ## 🛠️ Tecnologías
