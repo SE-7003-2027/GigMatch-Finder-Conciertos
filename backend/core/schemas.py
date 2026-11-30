@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 from pydantic.alias_generators import to_camel
 
@@ -73,3 +73,11 @@ class CiudadOut(BaseModel):
     nombre: str
     lat: float
     lon: float
+
+class UbicacionSaveIn(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+    codigo_pais: str = Field(..., min_length=2, max_length=2, pattern="^[A-Za-z]{2}$")
+    ciudad: str | None = Field(..., min_length=1, max_length=100)
+    lat: float | None = Field(None, ge=-90, le=90)
+    lon: float | None = Field(None, ge=-180, le=180)
