@@ -1,6 +1,8 @@
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.schemas import CiudadOut, PaisOut, UbicacionOut
+from core.database import get_db
+from core.schemas import CiudadOut, PaisOut, UbicacionOut, UbicacionSaveIn
 from services.geo_service import GeoService
 
 router = APIRouter(
@@ -55,3 +57,21 @@ def resolver_ubicacion(
     Mismo formato de respuesta que /location/detect.
     """
     return GeoService.resolver_ubicacion_manual(pais, ciudad)
+
+@router.get("/user/{id_spotify}", response_model=UbicacionOut)
+async def obtener_ubicacion_guardada(
+    id_spotify: str,
+    db: AsyncSession = Depends(get_db),
+) -> UbicacionOut:
+    """Devuelve la ubicación guardada en BD para el usuario."""
+    return await GeoService.obtener_ubicacion_usuario(id_spotify, db)
+
+
+@router.put("/user/{id_spotify}", response_model=UbicacionOut)
+async def guardar_ubicacion_usuario(
+    id_spotify: str,
+    data: UbicacionSaveIn,
+    db: AsyncSession = Depends(get_db),
+) -> UbicacionOut:
+    """Guarda o actualiza la ubicación del usuario (detectada por IP o manual)."""
+    return await GeoService.guardar_ubicacion_usuario(id_spotify, data, db)
