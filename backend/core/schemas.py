@@ -74,6 +74,32 @@ class CiudadOut(BaseModel):
     lat: float
     lon: float
 
+# ==========================================
+# ESQUEMAS DE CONCIERTOS
+# ==========================================
+class ConciertoOut(BaseModel):
+    """
+    Filtra la respuesta de la API de Ticketmaster para enviar al frontend de 
+    GigMatch únicamente los datos necesarios, optimizando así el consumo de red.
+    """
+    id_ticketmaster: str
+    titulo: str
+    artista: str
+    fecha: str | None = None
+    recinto: str | None = None
+    ciudad: str | None = None
+    imagen_artista: str | None = None
+    url_compra: str | None = None
+
+# ==========================================
+# ESQUEMAS DE RECOMENDACIONES (LAST.FM)
+# ==========================================
+class RecomendacionOut(ConciertoOut):
+    """
+    Concierto de una banda afín (Last.fm) a las que escucha el usuario.
+    Mismo formato que ConciertoOut, más los artistas del usuario con los que se parece.
+    """
+    similar_a: list[str] = []  # Artistas del Top del usuario con los que se parece
 class UbicacionSaveIn(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
