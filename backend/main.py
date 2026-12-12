@@ -10,6 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import SessionLocal
 from api import auth, artists, location, concerts, events
 
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+
 app = FastAPI(title="GigMatch API", version="1.0.0")
 
 # Configuracion de rutas
@@ -22,7 +24,7 @@ app.include_router(events.router, prefix="/api")
 # Configuración de CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"], # El puerto de frontend
+    allow_origins=[FRONTEND_URL, "http://localhost:5173", "http://127.0.0.1:5173"], # El puerto de frontend
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
