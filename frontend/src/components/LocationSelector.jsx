@@ -7,6 +7,108 @@ import {
     guardarUbicacionUsuario,
 } from '../services/locationService';
 
+function RetroSelect({ value, onChange, options, placeholder, disabled = false }) {
+    const [open, setOpen] = useState(false);
+    const [busqueda, setBusqueda] = useState('');
+    const selectRef = useRef(null);
+    const inputRef = useRef(null);
+
+    const opcionActual = options.find((opt) => opt.value === value);
+
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (selectRef.current && !selectRef.current.contains(e.target)) {
+                setOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    useEffect(() => {
+        if (open) {
+            setBusqueda('');
+            setTimeout(() => inputRef.current?.focus(), 0);
+        }
+    }, [open]);
+
+    const opcionesFiltradas = options.filter((opt) =>
+        opt.label.toLowerCase().includes(busqueda.trim().toLowerCase())
+    );
+
+    const handleSelect = (val) => {
+        onChange(val);
+        setOpen(false);
+    };
+
+    return (
+        <div className="relative" ref={selectRef}>
+            <button
+                type="button"
+                disabled={disabled}
+                onClick={() => !disabled && setOpen((prev) => !prev)}
+                className="w-full h-[44px] bg-[#e0cba5] hover:bg-[#ebd9b8] text-[#111111] text-[10px] pl-3 pr-9 border-2 border-[#111111] outline-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center text-left"
+            >
+                <span className="truncate uppercase">
+                    {opcionActual ? opcionActual.label : placeholder}
+                </span>
+                <span
+                    className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[9px] border-t-[#7b2b3a] transition-transform ${
+                        open ? 'rotate-180' : ''
+                    }`}
+                />
+            </button>
+
+            {open && !disabled && (
+                <div className="absolute left-0 right-0 mt-1 bg-[#e0cba5] border-2 border-[#111111] shadow-[4px_4px_0_#111111] z-50">
+                    {/* Buscador */}
+                    <div className="p-2 border-b-2 border-[#111111] bg-[#d9d9d9]">
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            value={busqueda}
+                            onChange={(e) => setBusqueda(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Escape') setOpen(false);
+                            }}
+                            placeholder="BUSCAR..."
+                            className="w-full bg-white text-[#111111] text-[9px] px-2.5 py-2 border-2 border-[#111111] outline-none placeholder:text-[#7a7a7a]"
+                        />
+                    </div>
+
+                    {/* Lista de opciones */}
+                    <ul className="max-h-[190px] overflow-y-auto py-1">
+                        {opcionesFiltradas.length > 0 ? (
+                            opcionesFiltradas.map((opt) => {
+                                const seleccionado = opt.value === value;
+                                return (
+                                    <li key={`${opt.value}-${opt.label}`}>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSelect(opt.value)}
+                                            className={`w-full text-left px-3 py-2.5 text-[9px] leading-relaxed cursor-pointer transition-colors ${
+                                                seleccionado
+                                                    ? 'bg-[#8b1f4d] text-white'
+                                                    : 'text-[#111111] hover:bg-[#c9b084]'
+                                            }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    </li>
+                                );
+                            })
+                        ) : (
+                            <li className="px-3 py-3 text-[9px] text-[#4a1230] text-center">
+                                SIN RESULTADOS
+                            </li>
+                        )}
+                    </ul>
+                </div>
+            )}
+        </div>
+    );
+}
+
 export default function LocationSelector({ idSpotify, onUbicacionChange }) {
     const [ubicacion, setUbicacion] = useState(null);
     const [abierto, setAbierto] = useState(false);
@@ -149,6 +251,19 @@ export default function LocationSelector({ idSpotify, onUbicacionChange }) {
                 : ubicacion.pais || ubicacion.codigoPais
             : 'ELEGIR UBICACIÓN';
 
+    const opcionesPaises = paises.map((p) => ({
+        value: p.codigo,
+        label: `${p.nombre.toUpperCase()} (${p.codigo})`,
+    }));
+
+    const opcionesCiudades = [
+        { value: '', label: 'TODO EL PAÍS' },
+        ...ciudades.map((c) => ({
+            value: c.nombre,
+            label: c.nombre.toUpperCase(),
+        })),
+    ];
+
     return (
         <div className="relative" ref={dropdownRef}>
             {/* Botón en el Header */}
@@ -156,7 +271,7 @@ export default function LocationSelector({ idSpotify, onUbicacionChange }) {
                 type="button"
                 onClick={handleAbrirMenu}
                 title="Cambiar ubicación para conciertos"
-                className="text-[10px] text-[#4a1230] bg-white hover:bg-[#f5ebd6] px-4 py-3 border-2 border-[#8b1f4d] shadow-[3px_3px_0_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center gap-2.5 cursor-pointer transition-transform"
+                className="text-[10px] text-[#4a1230] bg-white hover:bg-[#f5ebd6] px-4 py-3 border-2 border-[#8b1f4d] shadow-[3px_3px_0_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center gap-2.5 cursor-pointer transition-transform whitespace-nowrap"
             >
                 <svg
                     width="13"
@@ -175,22 +290,22 @@ export default function LocationSelector({ idSpotify, onUbicacionChange }) {
                     />
                     <path d="M1 10h9v1H1v-1zm-1 1h11v1H0v-1z" fill="#8b1f4d" />
                 </svg>
-                <span className="max-w-[170px] truncate uppercase">{etiqueta}</span>
+                <span className="max-w-[260px] truncate uppercase">{etiqueta}</span>
             </button>
 
             {/* Ventana desplegable retro */}
             {abierto && (
                 <form
                     onSubmit={handleGuardar}
-                    className="absolute right-0 mt-3 w-[320px] bg-[#d9d9d9] border-4 border-[#111111] shadow-[6px_6px_0_#111111] z-50"
+                    className="absolute right-0 mt-3 w-[420px] max-w-[90vw] bg-[#d9d9d9] border-4 border-[#111111] shadow-[6px_6px_0_#111111] z-50"
                 >
                     {/* Barra de título */}
-                    <div className="bg-[#7b2b3a] text-white px-3 py-2 text-[9px] flex justify-between items-center border-b-2 border-[#111111]">
+                    <div className="bg-[#7b2b3a] text-white px-4 py-3 text-[11px] flex justify-between items-center border-b-2 border-[#111111]">
                         <span className="tracking-wider">UBICACIÓN</span>
                         <button
                             type="button"
                             onClick={() => setAbierto(false)}
-                            className="bg-[#d9d9d9] hover:bg-white text-[#111111] border-2 border-[#111111] px-1.5 py-0.5 text-[8px] cursor-pointer"
+                            className="bg-[#d9d9d9] hover:bg-white text-[#111111] border-2 border-[#111111] px-2 py-1 text-[10px] cursor-pointer"
                             aria-label="Cerrar selector de ubicación"
                         >
                             X
@@ -198,46 +313,33 @@ export default function LocationSelector({ idSpotify, onUbicacionChange }) {
                     </div>
 
                     {/* Contenido */}
-                    <div className="p-4 flex flex-col gap-3.5">
-                        <div className="flex flex-col gap-1.5">
-                            <label className="text-[8px] text-[#111111]">PAÍS</label>
-                            <select
+                    <div className="p-5 flex flex-col gap-4">
+                        <div className="flex flex-col gap-2">
+                            <label className="text-[10px] text-[#111111]">PAÍS</label>
+                            <RetroSelect
                                 value={paisSeleccionado}
-                                onChange={(e) => {
-                                    setPaisSeleccionado(e.target.value);
+                                onChange={(val) => {
+                                    setPaisSeleccionado(val);
                                     setCiudadSeleccionada('');
                                 }}
-                                className="w-full bg-[#e0cba5] text-[#111111] text-[8px] px-2.5 py-2 border-2 border-[#111111] outline-none cursor-pointer"
-                                required
-                            >
-                                <option value="">SELECCIONA UN PAÍS</option>
-                                {paises.map((p) => (
-                                    <option key={p.codigo} value={p.codigo}>
-                                        {p.nombre.toUpperCase()} ({p.codigo})
-                                    </option>
-                                ))}
-                            </select>
+                                options={opcionesPaises}
+                                placeholder="SELECCIONA UN PAÍS"
+                            />
                         </div>
 
-                        <div className="flex flex-col gap-1.5">
-                            <label className="text-[8px] text-[#111111]">CIUDAD (OPCIONAL)</label>
-                            <select
+                        <div className="flex flex-col gap-2">
+                            <label className="text-[10px] text-[#111111]">CIUDAD (OPCIONAL)</label>
+                            <RetroSelect
                                 value={ciudadSeleccionada}
-                                onChange={(e) => setCiudadSeleccionada(e.target.value)}
+                                onChange={setCiudadSeleccionada}
+                                options={opcionesCiudades}
+                                placeholder="TODO EL PAÍS"
                                 disabled={!paisSeleccionado || ciudades.length === 0}
-                                className="w-full bg-[#e0cba5] text-[#111111] text-[8px] px-2.5 py-2 border-2 border-[#111111] outline-none cursor-pointer disabled:opacity-50"
-                            >
-                                <option value="">TODO EL PAÍS</option>
-                                {ciudades.map((c) => (
-                                    <option key={`${c.nombre}-${c.lat}`} value={c.nombre}>
-                                        {c.nombre.toUpperCase()}
-                                    </option>
-                                ))}
-                            </select>
+                            />
                         </div>
 
                         {error && (
-                            <p className="text-[8px] text-[#a31d37] bg-[#fdf2f4] border-2 border-[#f8b4c0] p-2 leading-relaxed">
+                            <p className="text-[9px] text-[#a31d37] bg-[#fdf2f4] border-2 border-[#f8b4c0] p-3 leading-[1.8]">
                                 {error}
                             </p>
                         )}
@@ -246,23 +348,23 @@ export default function LocationSelector({ idSpotify, onUbicacionChange }) {
                             type="button"
                             onClick={handleDetectarIP}
                             disabled={guardando}
-                            className="w-full bg-[#e0cba5] hover:bg-[#ebd9b8] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none py-2 text-[8px] cursor-pointer disabled:opacity-50"
+                            className="w-full bg-[#e0cba5] hover:bg-[#ebd9b8] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none py-3 text-[10px] cursor-pointer disabled:opacity-50"
                         >
                             DETECTAR AUTOMÁTICAMENTE
                         </button>
 
-                        <div className="flex justify-end gap-2 pt-1">
+                        <div className="flex justify-end gap-3 pt-2">
                             <button
                                 type="button"
                                 onClick={() => setAbierto(false)}
-                                className="bg-[#d9d9d9] hover:bg-white text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0_#111111] px-3 py-2 text-[8px] cursor-pointer"
+                                className="bg-[#d9d9d9] hover:bg-white text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0_#111111] px-4 py-3 text-[10px] cursor-pointer"
                             >
                                 CANCELAR
                             </button>
                             <button
                                 type="submit"
                                 disabled={guardando || !paisSeleccionado}
-                                className="bg-[#8b1f4d] hover:bg-[#a12459] text-white border-2 border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none px-3.5 py-2 text-[8px] cursor-pointer disabled:opacity-50"
+                                className="bg-[#8b1f4d] hover:bg-[#a12459] text-white border-2 border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none px-4 py-3 text-[10px] cursor-pointer disabled:opacity-50"
                             >
                                 {guardando ? 'GUARDANDO...' : 'GUARDAR'}
                             </button>
