@@ -2,7 +2,7 @@
   <h1>🎸 GigMatch</h1>
   <p><em>"En un mundo donde todo está siendo digitalizado, ¡no olvides la magia de la música en vivo!"</em></p>
   
-  [![Estado](https://img.shields.io/badge/Estado-Diseño%20de%20Arquitectura-blue.svg)](#-estado-del-proyecto)
+  [![Estado](https://img.shields.io/badge/Estado-En%20Desarrollo-yellow.svg)](#-estado-del-proyecto)
   [![English](https://img.shields.io/badge/Readme-English-blueviolet.svg)](README.md)
 </div>
 
@@ -15,19 +15,153 @@ En cada pasión, existe un artista que te inspira. **GigMatch** nace con el obje
 ---
 
 ## 🚀 Estado del Proyecto
-Actualmente en fase de diseño de requerimientos y planificación de la arquitectura.
+**GigMatch** se encuentra en **desarrollo activo** bajo un enfoque de Producto Mínimo Viable (MVP), construyendo de forma iterativa la experiencia para conectar a los usuarios con la música en vivo.
+
+### 📍 Nuestro Presente
+Actualmente contamos con la base funcional de la plataforma, enfocada en la identidad del usuario y la comunicación entre servicios:
+
+- **Autenticación con Spotify:** Inicio de sesión mediante OAuth 2.0 y gestión segura de sesiones.
+- **Perfil musical:** Extracción y visualización de los artistas principales del usuario.
+- **Geolocalización:** Servicios para la detección de ubicación automática y preferencia manual para gestionar las preferencias geográficas.
+
+### 🎯 Nuestro Futuro
+Para consolidar el producto final, las siguientes iteraciones estarán enfocadas en la conexión con un catálogo real de eventos y la personalización musical y geográfica de cada usuario:
+
+- **Próximos conciertos:** Conexión con Ticketmaster Discovery API y flujo completo para la consulta y compra de boletos.
+- **Recomendaciones musicales:** Integración con Last.fm API para sugerir artistas similares y ampliar el descubrimiento de eventos.
 
 ## 🛠️ Tecnologías
-* **Backend:** Python con FastAPI
-* **Frontend:** JavaScript
-* **Base de Datos:** PostgreSQL
-* **Herramientas de Pruebas:** Postman
+| Capa | Tecnologías | Responsabilidad |
+| :--- | :--- | :--- |
+| **Frontend** | React, Vite, JavaScript | Interfaz de usuario y consumo de la API |
+| **Backend** | Python, FastAPI, Uvicorn | API REST, autenticación e integración con servicios externos |
+| **Base de Datos** | PostgreSQL, Docker Compose | Persistencia de usuarios y sesiones encriptadas |
+| **Calidad y CI/CD** | Pytest, Postman, GitHub Actions | Pruebas automatizadas, validación de API y flujos de integración |
 
 ### 🔌 Servicios Externos (APIs)
 * **[Spotify Web API](https://developer.spotify.com/documentation/web-api):** Autenticación OAuth 2.0 y extracción del historial musical de los usuarios.
 * **[Last.fm API](https://www.last.fm/api):** Algoritmo de recomendación y obtención de "Artistas Similares".
 * **[Ticketmaster Discovery API](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/):** Búsqueda de conciertos, festivales y disponibilidad de boletos.
 * **[IP API](https://ip-api.com/docs):** Geolocalización del usuario para recomendar eventos cercanos.
+
+
+## ⚙️ Instalación y Ejecución Local
+
+### ✅ Prerrequisitos
+- **[Python 3.12+](https://www.python.org/downloads/)** (con soporte para `venv`)
+- **[Node.js (LTS)](https://nodejs.org/)** y `npm`
+- **[Docker y Docker Compose](https://docs.docker.com/get-docker/)**
+
+### 👷 Configuración inicial
+Clona el repositorio y crea el archivo `backend/.env` tomando como referencia la plantilla [`backend/.env.example`](backend/.env.example)<!-- (registra las credenciales de PostgreSQL, Spotify y Ticketmaster) -->. Luego, despliega las instrucciones según tu sistema operativo:
+
+> **Nota:** Si trabajas desde **WSL 2**, sigue los comandos de la pestaña de **Linux** y asegúrate de habilitar la integración con WSL en *Docker Desktop > Settings > Resources > WSL Integration*.
+
+<details>
+<summary><img src="https://img.shields.io/badge/Linux-d3d3d3?style=flat-square&logo=linux&logoColor=black" alt="Linux"></summary>
+
+```bash
+# Backend
+cd backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+# Frontend
+cd ../frontend
+npm install
+```
+</details>
+
+<details>
+<summary><img src="https://img.shields.io/badge/macOS-d3d3d3?style=flat-square&logo=apple&logoColor=black" alt="macOS"></summary>
+
+```bash
+# Backend
+cd backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+# Frontend
+cd ../frontend
+npm install
+```
+</details>
+
+<details>
+<summary><img src="https://img.shields.io/badge/Windows-d3d3d3?style=flat-square&logo=windows&logoColor=black" alt="Windows"></summary>
+
+<!--
+el logo de windows no existe en shields): 
+se deja indicado por si en el futuro vuelve a incorporarse al catalogo
+-->
+
+Para **PowerShell**:
+
+```powershell
+# Backend
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# Frontend
+cd ..\frontend
+npm install
+```
+
+</details>
+
+
+### 🎶 Inicialización del sistema
+El proyecto opera con tres servicios simultáneos en desarrollo local que requiere **dos terminales** abiertas:
+
+#### Terminal para Base de datos y Backend
+Desde la carpeta `backend/`, levanta PostgreSQL y activa el entorno virtual antes de iniciar el servidor:
+
+```bash
+cd backend
+
+# Levanta la Base de datos PostgreSQL (puerto 5432)
+docker compose up -d
+
+# Activa el entorno virtual
+source venv/bin/activate        # Linux / macOS / WSL
+# .\venv\Scripts\Activate.ps1   # Windows (PowerShell)
+
+# Levanta API FastAPI (puerto 8000)
+uvicorn main:app --reload
+```
+
+#### Terminal para Frontend
+En una nueva terminal, ubícate en el directorio `frontend/` y levanta la vista del cliente:
+
+```bash
+cd frontend
+
+# Cliente React + Vite (puerto 5173)
+npm run dev
+```
+
+Una vez activos los servicios, la aplicación estará disponible en [`http://localhost:5173`](http://localhost:5173) y la documentación interactiva de la API (Swagger) en [`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs).
+
+> **Nota:** Al finalizar, detén el contenedor de la base de datos ejecutando `docker compose stop` dentro de `backend/` (o `docker compose down` para eliminar el contenedor conservando los datos del volumen).
+
+### 💻 Ejecución de pruebas
+Requiere de una **tercera terminal** con el entorno virtual activo dentro de `backend/`:
+
+```bash
+cd backend
+
+# Activa el entorno virtual
+source venv/bin/activate        # Linux / macOS / WSL
+# .\venv\Scripts\Activate.ps1   # Windows (PowerShell)
+
+# Ejecuta las pruebas
+pytest
+```
+
 
 
 ## 📋 Gestión del Proyecto
