@@ -8,7 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.schemas import RecomendacionOut, UbicacionOut
-from services.metabrainz_service import MetaBrainzService
+from services.deezer_service import DeezerService
 from services.spotify_service import SpotifyService
 from services.ticketmaster_service import TicketmasterService
 from utils.text_utils import normalizar_nombre
@@ -99,7 +99,7 @@ class DiscoveryService:
         Cada afín recuerda con qué artistas del usuario se parece ("similar_a").
         """
         resultados = await asyncio.gather(
-            *(MetaBrainzService.obtener_artistas_afines(client, n, MAX_AFINES_POR_ARTISTA) for n in base),
+            *(DeezerService.obtener_artistas_afines(client, n, MAX_AFINES_POR_ARTISTA) for n in base),
             return_exceptions=True,
         )
 
