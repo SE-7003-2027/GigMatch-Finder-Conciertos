@@ -92,18 +92,11 @@ class ConciertoOut(BaseModel):
     url_compra: str | None = None
 
 # ==========================================
-# ESQUEMAS DE RECOMENDACIONES (LAST.FM)
+# ESQUEMAS DE RECOMENDACIONES
 # ==========================================
 class RecomendacionOut(ConciertoOut):
     """
-    Concierto de una banda afín (Last.fm) a las que escucha el usuario.
+    Concierto de una banda afín (MetaBrainz) a las que escucha el usuario.
     Mismo formato que ConciertoOut, más los artistas del usuario con los que se parece.
     """
     similar_a: list[str] = []  # Artistas del Top del usuario con los que se parece
-class UbicacionSaveIn(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
-    codigo_pais: str = Field(..., min_length=2, max_length=2, pattern="^[A-Za-z]{2}$")
-    ciudad: str | None = Field(..., min_length=1, max_length=100)
-    lat: float | None = Field(None, ge=-90, le=90)
-    lon: float | None = Field(None, ge=-180, le=180)
