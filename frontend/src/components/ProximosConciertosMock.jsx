@@ -48,14 +48,11 @@ export function Campo({ etiqueta, valor, icono, nombre = false }) {
         }`}
       >
         <span>{valor}</span>
-        {icono === 'flecha' && (
-          <span className="w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[10px] border-t-[#7b2b3a] shrink-0" />
-        )}
-        {icono === 'corazon' && (
+        {icono === 'nota' && (
           <svg
             width="14"
             height="14"
-            viewBox="0 0 11 10"
+            viewBox="0 0 12 12"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             shapeRendering="crispEdges"
@@ -63,7 +60,24 @@ export function Campo({ etiqueta, valor, icono, nombre = false }) {
             style={{ imageRendering: 'pixelated' }}
           >
             <path
-              d="M2 0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1V0z"
+              d="M4 2h2V1h2V0h3v2H8v1H6v1H4V2zM4 4h1v5H4V4zM2 8h3v1H2V8zM1 9h4v2H1V9zM2 11h2v1H2v-1zM10 2h1v5h-1V2zM8 6h3v1H8V6zM7 7h4v2H7V7zM8 9h2v1H8V9z"
+              fill="#111111"
+            />
+          </svg>
+        )}
+        {icono === 'calendario' && (
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 12 12"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            shapeRendering="crispEdges"
+            className="shrink-0"
+            style={{ imageRendering: 'pixelated' }}
+          >
+            <path
+              d="M2 0h2v1H2V0zM8 0h2v1H8V0zM0 1h12v2H0V1zM0 3h1v9H0V3zM11 3h1v6h-1V3zM0 11h9v1H0v-1zM9 9h3v1H9V9zM9 10h2v1H9v-1zM9 11h1v1H9v-1zM2 5h1v1H2V5zM4 5h1v1H4V5zM6 5h1v1H6V5zM8 5h1v1H8V5zM2 7h1v1H2V7zM4 7h1v1H4V7zM6 7h1v1H6V7zM8 7h1v1H8V7zM2 9h1v1H2V9zM4 9h1v1H4V9zM6 9h1v1H6V9z"
               fill="#111111"
             />
           </svg>
@@ -137,8 +151,8 @@ export function FichaConcierto({ concierto, onCerrar, onComprar }) {
         </div>
 
         <div className="flex-1 min-w-0 flex flex-col gap-3.5">
-          <Campo etiqueta="ARTISTA /FESTIVAL:" valor={nombre} icono="flecha" nombre />
-          <Campo etiqueta="FECHA(S)" valor={fechas} icono="corazon" />
+          <Campo etiqueta="ARTISTA /FESTIVAL:" valor={nombre} icono="nota" nombre />
+          <Campo etiqueta="FECHA(S)" valor={fechas} icono="calendario" />
           <Campo etiqueta="SEDE" valor={sede} icono="mapa" />
         </div>
       </div>
