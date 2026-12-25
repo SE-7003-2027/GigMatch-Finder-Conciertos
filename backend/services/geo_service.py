@@ -1,13 +1,15 @@
 import ipaddress
 import logging
 import time
-
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 import geonamescache
 import httpx
 import pycountry
 from fastapi import HTTPException, status
 
-from core.schemas import CiudadOut, PaisOut, UbicacionOut
+from core.models import Ubicacion, Usuario
+from core.schemas import CiudadOut, PaisOut, UbicacionOut, UbicacionSaveIn
 
 logger = logging.getLogger(__name__)
 
@@ -210,3 +212,97 @@ class GeoService:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No se encontró la ciudad '{ciudad}' en {pais.name}.",
         )
+
+    @staticmethod
+    async def obtener_ubicacion_usuario(
+        id_spotify: str,
+        db: AsyncSession,
+        radio_km: int = RADIO_DEFAULT_KM,
+    ) -> UbicacionOut:
+        """Obtiene la ubicación guardada en BD para el usuario (lista para Ticketmaster)."""
+        result = await db.execute(
+            select(Ubicacion).where(Ubicacion.idspotify == id_spotify)
+        )
+        ubicacion_db = result.scalars().first()
+
+        if not ubicacion_db:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="El usuario aún no tiene una ubicación guardada.",
+            )
+
+        pais = pycountry.countries.get(alpha_2=ubicacion_db.codigopais)
+        lat = float(ubicacion_db.latitud) if ubicacion_db.latitud is not None else None
+        lon = float(ubicacion_db.longitud) if ubicacion_db.longitud is not None else None
+
+        ubicacion = UbicacionOut(
+            codigo_pais=ubicacion_db.codigopais,
+            pais=pais.name if pais else None,
+            ciudad=ubicacion_db.ciudad,
+            lat=lat,
+            lon=lon,
+            latlong=_formatear_latlong(lat, lon),
+            origen="bd",
+        )
+        return _con_radio(ubicacion, radio_km)
+
+    @staticmethod
+    async def guardar_ubicacion_usuario(
+        id_spotify: str,
+        data: UbicacionSaveIn,
+        db: AsyncSession,
+        radio_km: int = RADIO_DEFAULT_KM,
+    ) -> UbicacionOut:
+        """Guarda o actualiza (upsert) la ubicación del usuario en PostgreSQL."""
+        # Verificar que el usuario exista para evitar error de llave foránea
+        res_user = await db.execute(
+            select(Usuario).where(Usuario.idspotify == id_spotify)
+        )
+        if not res_user.scalars().first():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Usuario no encontrado en GigMatch.",
+            )
+
+        codigo = data.codigo_pais.upper()
+        pais = pycountry.countries.get(alpha_2=codigo)
+        if not pais:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Código de país ISO no válido.",
+            )
+
+        ciudad_limpia = data.ciudad.strip() if data.ciudad else None
+
+        result = await db.execute(
+            select(Ubicacion).where(Ubicacion.idspotify == id_spotify)
+        )
+        ubicacion_db = result.scalars().first()
+
+        if not ubicacion_db:
+            ubicacion_db = Ubicacion(
+                idspotify=id_spotify,
+                ciudad=ciudad_limpia,
+                codigopais=codigo,
+                latitud=data.lat,
+                longitud=data.lon,
+            )
+            db.add(ubicacion_db)
+        else:
+            ubicacion_db.ciudad = ciudad_limpia
+            ubicacion_db.codigopais = codigo
+            ubicacion_db.latitud = data.lat
+            ubicacion_db.longitud = data.lon
+
+        await db.commit()
+
+        ubicacion = UbicacionOut(
+            codigo_pais=codigo,
+            pais=pais.name,
+            ciudad=ubicacion_db.ciudad,
+            lat=data.lat,
+            lon=data.lon,
+            latlong=_formatear_latlong(data.lat, data.lon),
+            origen="bd",
+        )
+        return _con_radio(ubicacion, radio_km)
