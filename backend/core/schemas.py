@@ -65,6 +65,16 @@ class UbicacionOut(BaseModel):
     radio_km: int | None = None
     origen: str                 # "ip" o "manual"
 
+from pydantic import BaseModel, ConfigDict, Field
+
+class UbicacionSaveIn(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    codigo_pais: str = Field(..., alias="codigoPais", min_length=2, max_length=2)
+    ciudad: str | None = None
+    lat: float | None = None
+    lon: float | None = None
+
 class PaisOut(BaseModel):
     codigo: str
     nombre: str
