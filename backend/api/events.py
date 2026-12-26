@@ -31,3 +31,10 @@ async def descubrir_eventos(
     del usuario: con `latlong` a un radio fijo, y solo con `pais` en todo el país.
     """
     return await DiscoveryService.recomendar(id_spotify, pais.upper(), latlong, db)
+
+@router.get("/recommended-artists")
+async def get_recommended_artists(
+    id_spotify: str = Query(..., description="ID de Spotify del usuario"),
+    db: AsyncSession = Depends(get_db),
+):
+    return await DiscoveryService.obtener_artistas_recomendados(id_spotify, db)
