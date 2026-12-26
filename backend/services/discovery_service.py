@@ -173,3 +173,50 @@ class DiscoveryService:
             )
             for concierto in conciertos[:MAX_EVENTOS_TOTAL]
         ]
+
+    @staticmethod
+    async def obtener_artistas_recomendados(
+        id_spotify: str,
+        db: AsyncSession,
+        limite: int = 15,
+        max_por_artista: int = 3,
+    ) -> list[dict]:
+        top_artistas = await SpotifyService.get_user_top_artists(id_spotify, db)
+        if not top_artistas:
+            return []
+
+        nombres_propios = {
+            normalizar_nombre(a["nombre"]) for a in top_artistas if a.get("nombre")
+        }
+        base = [a["nombre"] for a in top_artistas[:5] if a.get("nombre")]
+
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resultados = await asyncio.gather(
+                *(DeezerService.obtener_artistas_afines_detalle(client, n, 8) for n in base),
+                return_exceptions=True,
+            )
+
+        vistos: set[str] = set()
+        recomendados: list[dict] = []
+
+        for grupo in resultados:
+            if isinstance(grupo, Exception):
+                continue
+
+            agregados_este_artista = 0
+            for art in grupo:
+                clave = normalizar_nombre(art["nombre"])
+                if not clave or clave in nombres_propios or clave in vistos:
+                    continue
+
+                vistos.add(clave)
+                recomendados.append(art)
+                agregados_este_artista += 1
+
+                if len(recomendados) >= limite:
+                    return recomendados
+                if agregados_este_artista >= max_por_artista:
+                    break
+
+        return recomendados
+
