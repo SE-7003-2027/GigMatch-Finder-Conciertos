@@ -13,6 +13,7 @@ CACHE_SIMILARES_SEGUNDOS: int = 3600
 
 _ids_deezer: dict[str, int | None] = {}
 _similares: dict[int, tuple[float, list[str]]] = {}
+_similares_detalle: dict[int, tuple[float, list[dict]]] = {}
 
 
 async def _get(client: httpx.AsyncClient, url: str, params: dict | None = None) -> dict:
@@ -45,7 +46,6 @@ async def _get(client: httpx.AsyncClient, url: str, params: dict | None = None) 
             detail="Respuesta no válida de Deezer.",
         ) from e
 
-    # Deezer devuelve errores de cuota con HTTP 200 y un objeto {"error": {"code": 4, ...}}
     if isinstance(data, dict) and "error" in data:
         codigo = data["error"].get("code")
         if codigo == 4:
@@ -129,3 +129,37 @@ class DeezerService:
         if artist_id is None:
             return []
         return await DeezerService._pedir_similares(client, artist_id, artista, limite)
+
+    @staticmethod
+    async def obtener_artistas_afines_detalle(
+        client: httpx.AsyncClient, artista: str, limite: int = 5
+    ) -> list[dict]:
+        artist_id = await DeezerService._resolver_id(client, artista)
+        if artist_id is None:
+            return []
+
+        en_cache = _similares_detalle.get(artist_id)
+        if en_cache and time.time() - en_cache[0] < CACHE_SIMILARES_SEGUNDOS:
+            return en_cache[1][:limite]
+
+        datos = await _get(
+            client,
+            f"{DEEZER_BASE_URL}/artist/{artist_id}/related",
+            params={"limit": max(limite, 15)},
+        )
+        propio = normalizar_nombre(artista)
+        artistas = [
+            {
+                "id": str(item["id"]),
+                "nombre": item["name"],
+                "imagen_url": item.get("picture_big") or item.get("picture_medium"),
+                "basado_en": artista,
+            }
+            for item in (datos.get("data") or [])
+            if isinstance(item, dict)
+            and isinstance(item.get("name"), str)
+            and normalizar_nombre(item["name"]) != propio
+        ]
+
+        _similares_detalle[artist_id] = (time.time(), artistas)
+        return artistas[:limite]
