@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 from pydantic.alias_generators import to_camel
 
@@ -65,6 +65,16 @@ class UbicacionOut(BaseModel):
     radio_km: int | None = None
     origen: str                 # "ip" o "manual"
 
+from pydantic import BaseModel, ConfigDict, Field
+
+class UbicacionSaveIn(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    codigo_pais: str = Field(..., alias="codigoPais", min_length=2, max_length=2)
+    ciudad: str | None = None
+    lat: float | None = None
+    lon: float | None = None
+
 class PaisOut(BaseModel):
     codigo: str
     nombre: str
@@ -73,3 +83,30 @@ class CiudadOut(BaseModel):
     nombre: str
     lat: float
     lon: float
+
+# ==========================================
+# ESQUEMAS DE CONCIERTOS
+# ==========================================
+class ConciertoOut(BaseModel):
+    """
+    Filtra la respuesta de la API de Ticketmaster para enviar al frontend de 
+    GigMatch únicamente los datos necesarios, optimizando así el consumo de red.
+    """
+    id_ticketmaster: str
+    titulo: str
+    artista: str
+    fecha: str | None = None
+    recinto: str | None = None
+    ciudad: str | None = None
+    imagen_artista: str | None = None
+    url_compra: str | None = None
+
+# ==========================================
+# ESQUEMAS DE RECOMENDACIONES
+# ==========================================
+class RecomendacionOut(ConciertoOut):
+    """
+    Concierto de una banda afín (MetaBrainz) a las que escucha el usuario.
+    Mismo formato que ConciertoOut, más los artistas del usuario con los que se parece.
+    """
+    similar_a: list[str] = []  # Artistas del Top del usuario con los que se parece

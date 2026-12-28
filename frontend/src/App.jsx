@@ -3,6 +3,7 @@ import './index.css'
 import Login from "./components/Login";
 import TopArtistsView from "./components/TopArtistsView";
 import MainLayout from './components/MainLayout';
+import ProximosConciertosView from "./components/ProximosConciertosView";
 import { getStoredUser, clearStoredUser, parseAuthUrlParams } from './services/authService';
 
 export default function App() {
@@ -12,11 +13,13 @@ export default function App() {
     });
 
     const [vistaActual, setVistaActual] = useState('artistas');
+    const [ubicacion, setUbicacion] = useState(null);
 
     const handleLogout = () => {
         clearStoredUser();
         setUsuario(null);
-        setVistaActual('artista');
+        setUbicacion(null);
+        setVistaActual('artistas');
     };
 
     if (!usuario) {
@@ -29,6 +32,7 @@ export default function App() {
             onLogout={handleLogout}
             vistaActual={vistaActual}
             setVistaActual={setVistaActual}
+            onUbicacionChange={setUbicacion}
         >
             {vistaActual === 'artistas' && (
                 <TopArtistsView
@@ -38,7 +42,10 @@ export default function App() {
             )}
 
             {vistaActual === 'recomendaciones' && (
-                <p>Recomendaciones de conciertos</p>
+                <ProximosConciertosView
+                    idSpotify={usuario.id_spotify}
+                    ubicacion={ubicacion}
+                />
             )}
         </MainLayout>
     );

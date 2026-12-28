@@ -22,7 +22,7 @@ Core structures and database schemas are actively being defined.
 
 ### 🔌 External Integrations (APIs)
 * **[Spotify Web API](https://developer.spotify.com/documentation/web-api):** OAuth 2.0 authentication and user listening history extraction.
-* **[Last.fm API](https://www.last.fm/api):** Recommendation algorithm and fetching "Similar Artists".
+* **[MetaBrainz](https://www.last.fm/apihttps://metabrainz.org/):** Recommendation algorithm and fetching "Similar Artists".
 * **[Ticketmaster Discovery API](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/):** Search for concerts, festivals, and ticket availability.
 * **[IP API](https://ip-api.com/docs):** User geolocation to recommend nearby events.
 

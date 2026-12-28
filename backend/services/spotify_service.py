@@ -7,6 +7,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from core.models import Token
 from utils.crypto_utils import decrypt_token, encrypt_token
+import time
+
+CACHE_TTL_SEGUNDOS: int = 1800
+CACHE_MAX_ENTRADAS: int = 200
+_cache: dict[str, tuple[float, list[dict]]] = {}
 
 class SpotifyService:
     """
@@ -98,6 +103,12 @@ class SpotifyService:
         Devuelve:
         - Lista de diccionarios con los datos necesarios de cada artista.
         """
+
+        # Si ya está en caché y no ha expirado, lo devuelve directo sin llamar a Spotify
+        en_cache = _cache.get(id_spotify)
+        if en_cache and time.time() - en_cache[0] < CACHE_TTL_SEGUNDOS:
+            return en_cache[1]
+        
         # Buscar el token del usuario en la base de datos (el registro se tuvo que hacer en la autenticacion)
         result = await db.execute(select(Token).where(Token.idspotify == id_spotify))
         token_db = result.scalars().first()
@@ -135,4 +146,8 @@ class SpotifyService:
                 "imagen_url": imagen
             })
             
+        if len(_cache) >= CACHE_MAX_ENTRADAS:
+            _cache.clear()
+        _cache[id_spotify] = (time.time(), top_artist_para_frontend)
+
         return top_artist_para_frontend
