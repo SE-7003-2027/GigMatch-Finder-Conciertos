@@ -47,6 +47,120 @@ To continuously improve the user experience, the project is open to contribution
 
 
 
+## ⚙️ Installation and Local Setup
+
+### ✅ Prerequisites
+- **[Python 3.12+](https://www.python.org/downloads/)** (with `venv` support)
+- **[Node.js (LTS)](https://nodejs.org/)** and `npm`
+- **[Docker and Docker Compose](https://docs.docker.com/get-docker/)**
+
+### 👷 Initial Setup
+Clone the repository and create the `backend/.env` file using the [`backend/.env.example`](backend/.env.example) template as a reference. Then, expand the instructions for your operating system:
+
+> **Note:** If your workflow uses **WSL 2**, follow the commands under the **Linux** tab and make sure to enable WSL integration in *Docker Desktop > Settings > Resources > WSL Integration*.
+
+<details>
+<summary><img src="https://img.shields.io/badge/Linux-d3d3d3?style=flat-square&logo=linux&logoColor=black" alt="Linux"></summary>
+
+```bash
+# Backend
+cd backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+# Frontend
+cd ../frontend
+npm install
+```
+</details>
+
+<details>
+<summary><img src="https://img.shields.io/badge/macOS-d3d3d3?style=flat-square&logo=apple&logoColor=black" alt="macOS"></summary>
+
+```bash
+# Backend
+cd backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+# Frontend
+cd ../frontend
+npm install
+```
+</details>
+
+<details>
+<summary><img src="https://img.shields.io/badge/Windows-d3d3d3?style=flat-square&logo=windows&logoColor=black" alt="Windows"></summary>
+
+For **PowerShell**:
+
+```powershell
+# Backend
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# Frontend
+cd ..\frontend
+npm install
+```
+
+</details>
+
+
+
+### 🎶 Starting the System
+The project runs three simultaneous services in local development and requires **two open terminals**:
+
+#### Terminal for Database and Backend
+From the `backend/` directory, start PostgreSQL and activate the virtual environment before launching the server:
+
+```bash
+cd backend
+
+# Start the PostgreSQL database (port 5432)
+docker compose up -d
+
+# Activate the virtual environment
+source venv/bin/activate        # Linux / macOS / WSL
+# .\venv\Scripts\Activate.ps1   # Windows (PowerShell)
+
+# Start the FastAPI server (port 8000)
+uvicorn main:app --reload
+```
+
+#### Terminal for Frontend
+In a new terminal, navigate to the `frontend/` directory and start the GUI:
+
+```bash
+cd frontend
+
+# React + Vite client (port 5173)
+npm run dev
+```
+
+Once the services are running, the application will be available at [`http://localhost:5173`](http://localhost:5173) and the interactive API documentation (Swagger) at [`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs).
+
+> **Note:** When finished, stop the database container by running `docker compose stop` inside `backend/` (or `docker compose down` to remove the container while preserving the volume data).
+
+### 💻 Running Tests
+Requires a **third terminal** with the virtual environment activated inside `backend/`:
+
+```bash
+cd backend
+
+# Activate the virtual environment
+source venv/bin/activate        # Linux / macOS / WSL
+# .\venv\Scripts\Activate.ps1   # Windows (PowerShell)
+
+# Run the tests
+pytest
+```
+
+
 ## 📋 Project Management
 Requirement and task tracking is managed through [GitHub Projects](https://github.com/orgs/SE-7003-2027/projects/1).
 
