@@ -10,9 +10,25 @@ Within every passion, there is an artist who inspires you. **GigMatch** was born
 
 **Discover local concerts and musical events, connecting directly with your favorite artists.**
 
+---
+
 ## 🚀 Project Status
-Currently in the requirements design and architecture planning phase. 
-Core structures and database schemas are actively being defined.
+**GigMatch** is a **functional and operational MVP** that fosters user connection with live music. It is in a stable stage, open to optimizations and new features that enrich the user experience.
+
+### 📍 What's Live Today
+Currently, **GigMatch** integrates a complete flow that starts by recognizing the user's musical taste to determine events of interest through:
+
+- **Spotify Authentication:** Sign in via OAuth 2.0 and secure session management.
+- **Music Profile:** Extraction and display of the user's top artists.
+- **Music Recommendations:** Integration with MetaBrainz ListenBrainz API to suggest similar artists and expand event discovery.
+- **Geolocation:** Automatic location detection and manual selection to manage geographic preferences.
+- **Upcoming Concerts:** Connection to the Ticketmaster Discovery API and a complete flow for browsing and redirecting to ticket purchases.
+
+### 🎯 Expected Contributions
+To continuously improve the user experience, the project is open to contributions; some suggested areas for improvement include:
+
+- **Integration Optimization:** Improving response times and query accuracy across Spotify, MetaBrainz, and Ticketmaster.
+- **Direct Search:** Adding a search bar to look up concerts at specific venues or by individual artists.
 
 ## 🛠️ Technologies
 * **Backend:** Python with FastAPI
