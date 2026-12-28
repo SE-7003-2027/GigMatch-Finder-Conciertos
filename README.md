@@ -2,7 +2,7 @@
   <h1>🎸 GigMatch</h1>
   <p><em>"In a world where everything is being digitized, don't forget the magic of live music!"</em></p>
 
-  [![Status](https://img.shields.io/badge/Status-Architecture_Design-blue.svg)](#-project-status)
+  [![Status](https://img.shields.io/badge/Status-Functional%20MVP-success.svg)](#-project-status)
   [![Español](https://img.shields.io/badge/Readme-Español-blueviolet.svg)](README_es.md)
 </div>
 
