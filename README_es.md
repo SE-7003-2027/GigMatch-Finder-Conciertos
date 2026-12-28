@@ -22,7 +22,7 @@ Actualmente, **GigMatch** integra un flujo completo que inicia reconociendo el g
 
 - **Autenticación con Spotify:** Inicio de sesión mediante OAuth 2.0 y gestión segura de sesiones.
 - **Perfil musical:** Extracción y visualización de los artistas principales del usuario.
-- **Recomendaciones musicales:** Integración con MetaBrainz para sugerir artistas similares y ampliar el descubrimiento de eventos.
+- **Recomendaciones musicales:** Integración con MetaBrainz ListenBrainz API para sugerir artistas similares y ampliar el descubrimiento de eventos.
 - **Geolocalización:** Detección automática de ubicación y selección manual para gestionar las preferencias geográficas.
 - **Próximos conciertos:** Conexión con Ticketmaster Discovery API y flujo completo para consulta y redireccionamiento a la compra de boletos.
 
