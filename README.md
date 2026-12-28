@@ -38,9 +38,10 @@ To continuously improve the user experience, the project is open to contribution
 | **Database** | PostgreSQL, Docker Compose | User persistence and encrypted sessions |
 | **Quality & CI/CD** | Pytest, Postman, GitHub Actions | Automated testing, API validation, and integration workflows |
 
+
 ### 🔌 External Integrations (APIs)
 * **[Spotify Web API](https://developer.spotify.com/documentation/web-api):** OAuth 2.0 authentication and user listening history extraction.
-* **[MetaBrainz](https://www.last.fm/apihttps://metabrainz.org/):** Recommendation algorithm and fetching "Similar Artists".
+* **[MetaBrainz ListenBrainz](https://metabrainz.org/):** Recommendation and retrieval of "Similar Artists".
 * **[Ticketmaster Discovery API](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/):** Search for concerts, festivals, and ticket availability.
 * **[IP API](https://ip-api.com/docs):** User geolocation to recommend nearby events.
 
