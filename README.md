@@ -31,10 +31,12 @@ To continuously improve the user experience, the project is open to contribution
 - **Direct Search:** Adding a search bar to look up concerts at specific venues or by individual artists.
 
 ## 🛠️ Technologies
-* **Backend:** Python with FastAPI
-* **Frontend:** JavaScript
-* **Database:** PostgreSQL
-* **Testing Tools:** Postman
+| Layer | Technologies | Responsibility |
+| :--- | :--- | :--- |
+| **Frontend** | React, Vite, JavaScript | GUI and API consumption |
+| **Backend** | Python, FastAPI, Uvicorn | REST API, authentication, and external service integration |
+| **Database** | PostgreSQL, Docker Compose | User persistence and encrypted sessions |
+| **Quality & CI/CD** | Pytest, Postman, GitHub Actions | Automated testing, API validation, and integration workflows |
 
 ### 🔌 External Integrations (APIs)
 * **[Spotify Web API](https://developer.spotify.com/documentation/web-api):** OAuth 2.0 authentication and user listening history extraction.
