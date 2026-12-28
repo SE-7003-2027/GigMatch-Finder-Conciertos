@@ -2,7 +2,7 @@
   <h1>🎸 GigMatch</h1>
   <p><em>"En un mundo donde todo está siendo digitalizado, ¡no olvides la magia de la música en vivo!"</em></p>
   
-  [![Estado](https://img.shields.io/badge/Estado-En%20Desarrollo-yellow.svg)](#-estado-del-proyecto)
+  [![Estado](https://img.shields.io/badge/Estado-MVP%20Funcional-success.svg)](#-estado-del-proyecto)
   [![English](https://img.shields.io/badge/Readme-English-blueviolet.svg)](README.md)
 </div>
 
@@ -15,20 +15,24 @@ En cada pasión, existe un artista que te inspira. **GigMatch** nace con el obje
 ---
 
 ## 🚀 Estado del Proyecto
-**GigMatch** se encuentra en **desarrollo activo** bajo un enfoque de Producto Mínimo Viable (MVP), construyendo de forma iterativa la experiencia para conectar a los usuarios con la música en vivo.
+**GigMatch** es un **MVP funcional y operativo** que fomenta la conexión de los usuarios con la música en vivo. Se encuentra en una etapa estable, abierta a optimizaciones y a nuevas funcionalidades que enriquezcan la experiencia de usuario.
 
 ### 📍 Nuestro Presente
-Actualmente contamos con la base funcional de la plataforma, enfocada en la identidad del usuario y la comunicación entre servicios:
+Actualmente, **GigMatch** integra un flujo completo que inicia reconociendo el gusto musical del usuario para determinar eventos de su interés a través de:
 
 - **Autenticación con Spotify:** Inicio de sesión mediante OAuth 2.0 y gestión segura de sesiones.
 - **Perfil musical:** Extracción y visualización de los artistas principales del usuario.
-- **Geolocalización:** Servicios para la detección de ubicación automática y preferencia manual para gestionar las preferencias geográficas.
+- **Recomendaciones musicales:** Integración con MetaBrainz para sugerir artistas similares y ampliar el descubrimiento de eventos.
+- **Geolocalización:** Detección automática de ubicación y selección manual para gestionar las preferencias geográficas.
+- **Próximos conciertos:** Conexión con Ticketmaster Discovery API y flujo completo para consulta y redireccionamiento a la compra de boletos.
 
-### 🎯 Nuestro Futuro
-Para consolidar el producto final, las siguientes iteraciones estarán enfocadas en la conexión con un catálogo real de eventos y la personalización musical y geográfica de cada usuario:
+### 🎯 Contribuciones Esperadas 
+Para mejorar constantemente la experiencia del usuario, el proyecto está abierto a contribuciones; algunas líneas de mejora sugeridas son: 
 
-- **Próximos conciertos:** Conexión con Ticketmaster Discovery API y flujo completo para la consulta y compra de boletos.
-- **Recomendaciones musicales:** Integración con Last.fm API para sugerir artistas similares y ampliar el descubrimiento de eventos.
+- **Optimización de integraciones:** Mejorar los tiempos de respuesta y la precisión en las consultas a Spotify, MetaBrainz y Ticketmaster.
+- **Búsqueda directa:** Incorporar un buscador para consultar conciertos en recintos particulares o de artistas individuales.
+
+
 
 ## 🛠️ Tecnologías
 | Capa | Tecnologías | Responsabilidad |
@@ -40,7 +44,7 @@ Para consolidar el producto final, las siguientes iteraciones estarán enfocadas
 
 ### 🔌 Servicios Externos (APIs)
 * **[Spotify Web API](https://developer.spotify.com/documentation/web-api):** Autenticación OAuth 2.0 y extracción del historial musical de los usuarios.
-* **[MetaBrainz](https://www.last.fm/apihttps://metabrainz.org/):** Recomendación y obtención de "Artistas Similares".
+* **[MetaBrainz ListenBrainz](https://metabrainz.org/):** Recomendación y obtención de "Artistas Similares".
 * **[Ticketmaster Discovery API](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/):** Búsqueda de conciertos, festivales y disponibilidad de boletos.
 * **[IP API](https://ip-api.com/docs):** Geolocalización del usuario para recomendar eventos cercanos.
 
@@ -115,7 +119,7 @@ npm install
 
 
 ### 🎶 Inicialización del sistema
-El proyecto opera con tres servicios simultáneos en desarrollo local que requiere **dos terminales** abiertas:
+El proyecto opera con tres servicios simultáneos en desarrollo local y requiere **dos terminales** abiertas:
 
 #### Terminal para Base de datos y Backend
 Desde la carpeta `backend/`, levanta PostgreSQL y activa el entorno virtual antes de iniciar el servidor:
