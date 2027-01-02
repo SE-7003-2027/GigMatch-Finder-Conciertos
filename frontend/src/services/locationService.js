@@ -1,4 +1,5 @@
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+const LIM_DE_CIUDADES_DEFAULT = 100;
 
 export async function getUbicacionUsuario(idSpotify) {
     const res = await fetch(`${BACKEND_URL}/api/location/user/${encodeURIComponent(idSpotify)}`);
@@ -34,7 +35,7 @@ export async function getPaises() {
     return res.json();
 }
 
-export async function getCiudades(codigoPais, limite = 100) {
+export async function getCiudades(codigoPais, limite = LIM_DE_CIUDADES_DEFAULT) {
     const res = await fetch(
         `${BACKEND_URL}/api/location/countries/${encodeURIComponent(codigoPais)}/cities?limite=${limite}`
     );
