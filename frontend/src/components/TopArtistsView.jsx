@@ -1,6 +1,39 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getTopArtists, getRecommendedArtists } from "../services/spotifyService";
+import { ServiceError } from "../services/errorService";
 import ErrorModal from "./ErrorModal";
+
+/**
+ * Genera una sugerencia para el usuario según el código HTTP
+ * almacenado en una instancia de `ServiceError`.
+ *
+ * - `null` (sin respuesta HTTP): fallo de red o transporte.
+ * - `404`: perfil o artistas no encontrados.
+ * - `401` / `403`: sesión o autorización de Spotify inválida o caducada.
+ * - `429`: limite temporal de peticiones alcanzado.
+ * - En otro caso notificamos un fallo de consultas a Spotify generico.
+ *
+ * @param {unknown} err Error capturado al intentar cargar los artistas principales.
+ * @returns {string} Mensaje de orientación para la UI.
+ */
+function generarTip(err) {
+    const status = err instanceof ServiceError ? err.status : null;
+
+    if (status === null) {
+        return 'Activa la conexión de red e inténtalo de nuevo.';
+    }
+    if (status === 404) {
+        return 'No encontramos tu perfil o tus artistas en este momento. Inicia sesión o intenta de nuevo más tarde.';
+    }
+    if (status === 401 || status === 403) {
+        return 'La conexión con Spotify se ha perdido. Inicia sesión para seguir disfrutando de GigMatch.';
+    }
+    if (status === 429) {
+        return 'Has agotado las consultas. Espera un momento y vuelve a intentarlo.';
+    }
+    return 'Estamos teniendo problemas al consultar Spotify. Intenta de nuevo más tarde.';
+}
+
 
 export default function TopArtistsView({ idSpotify, onContinue }) {
     const [artistas, setArtistas] = useState([]);
@@ -26,8 +59,8 @@ export default function TopArtistsView({ idSpotify, onContinue }) {
         } catch (err) {
             setErrorInfo({
                 title: 'ERROR AL CARGAR ARTISTAS',
-                desc: err.message || 'No se pudo establecer conexión con la base de datos o Spotify.',
-                tip: 'Verifica tu conexión a internet o intenta reiniciar el servidor de FastAPI.'
+                desc: err.message || 'No fue posible obtener tu top de artistas.',
+                tip: generarTip(err),
             });
             setLoadingRecs(false);
         } finally {
