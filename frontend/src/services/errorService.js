@@ -4,11 +4,13 @@ export class ServiceError extends Error {
     /**
      * @param {string} mensajeUsuario Mensaje seguro para la interfaz.
      * @param {unknown} [detalle] Carga util del error devuelto por backend.
+     * @param {number|null} [status] Código HTTP si es agregado en alguna respuesta.
      */
-    constructor(mensajeUsuario, detalle = {}) {
+    constructor(mensajeUsuario, detalle = {}, status = null) {
         super(mensajeUsuario);
         this.name = 'ServiceError';
         this.detalle = isDev ? detalle : null;
+        this.status = status;
     }
 }
 
@@ -30,5 +32,5 @@ export async function lanzarErrorHttp(idService, response, mensajeUsuario, conte
     if (isDev) {
         console.warn(`[${idService}] ${contexto} status=${response.status}`, detalleError);
     }
-    throw new ServiceError(mensajeUsuario, detalleError);
+    throw new ServiceError(mensajeUsuario, detalleError, response.status);
 }
