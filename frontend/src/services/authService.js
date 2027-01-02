@@ -1,5 +1,7 @@
-const STORAGE_KEY = 'gigmatch_user';
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+const ID_SERVICE = 'auth';
+const isDev = import.meta.env.DEV;
+const STORAGE_KEY = 'gigmatch_user';
 
 const ERROR_CATALOG = {
     access_denied: {
@@ -9,8 +11,8 @@ const ERROR_CATALOG = {
     },
     auth_failed: {
         title: 'ERROR DE AUTENTICACIÓN',
-        desc: 'No se pudo intercambiar el token de acceso con Spotify o hubo un problema al guardar la sesión en el servidor.',
-        tip: 'Asegúrate de que el servidor backend (FastAPI) y la base de datos estén activos.',
+        desc: 'No se pudo intercambiar el token de acceso con Spotify o hubo un problema al guardar la sesión.',
+        tip: 'Intenta iniciar sesión nuevamente o espera unos segundos antes de volver a intentarlo.',
     },
     missing_code: {
         title: 'CÓDIGO DE AUTORIZACIÓN AUSENTE',
@@ -19,8 +21,8 @@ const ERROR_CATALOG = {
     },
     server_offline: {
         title: 'SERVIDOR INACCESIBLE',
-        desc: 'No se logró establecer conexión con el servidor de GigMatch en el puerto 8000.',
-        tip: 'Verifica que uvicorn esté corriendo en la terminal.',
+        desc: 'No se logró establecer conexión con el servidor de GigMatch en este momento.',
+        tip: 'Revisa tu conexión a internet o inténtalo de nuevo más tarde.',
     },
 };
 
@@ -33,7 +35,7 @@ export function getStoredUser() {
         const raw = localStorage.getItem(STORAGE_KEY);
         return raw ? JSON.parse(raw) : null;
     } catch (e) {
-        console.error('Error al leer sesión de usuario:', e);
+        if(isDev) console.error(`[${ID_SERVICE}] Error al leer sesión de usuario:`, e);
         return null;
     }
 }
@@ -42,10 +44,12 @@ export function getStoredUser() {
  * Guarda los datos de sesión en localStorage.
  */
 export function saveStoredUser(userData) {
+    if (typeof window === 'undefined') return;
+    /** if (!userData) return */
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
     } catch (e) {
-        console.error('Error al guardar sesión:', e);
+        if (isDev) console.error(`[${ID_SERVICE}] Error al guardar sesión:`, e);
     }
 }
 
@@ -53,13 +57,21 @@ export function saveStoredUser(userData) {
  * Elimina la sesión del usuario.
  */
 export function clearStoredUser() {
-    localStorage.removeItem(STORAGE_KEY);
+    if (typeof window !== 'undefined') {
+        localStorage.removeItem(STORAGE_KEY);
+    }
 }
 
 /**
  * Redirige al flujo de login de Spotify en el backend.
  */
 export function redirectToSpotifyLogin() {
+    if (!BACKEND_URL) {
+        if (isDev) {
+            console.error(`[${ID_SERVICE}] Verifica la definición de VITE_BACKEND_URL en las variables de entorno.`);
+        }
+        return;
+    }
     window.location.href = `${BACKEND_URL}/api/auth/login`;
 }
 
@@ -78,9 +90,18 @@ export function parseAuthUrlParams() {
 
     // Si hubo error
     if (errorParam) {
-        const errorDetails = ERROR_CATALOG[errorParam] || {
+        const normalizedError = errorParam.trim().toLowerCase();
+    
+        if (isDev) {
+            console.warn(`[${ID_SERVICE}] error="${normalizedError}" backend="${BACKEND_URL}"`);
+            if (normalizedError === 'server_offline') {
+                console.warn(`[${ID_SERVICE}] Asegurate de que existe VITE_BACKEND_URL en las variables de entorno para frontend y verifica que backend este activo.`);
+            }
+        }
+
+        const errorDetails = ERROR_CATALOG[normalizedError] || {
             title: 'ERROR EN EL SISTEMA',
-            desc: `Ocurrió un error inesperado al autenticar: "${errorParam}".`,
+            desc: 'Ocurrió un error inesperado durante la autenticación con Spotify.',
             tip: 'Intenta iniciar sesión de nuevo.',
         };
         return { error: errorDetails, user: null };
