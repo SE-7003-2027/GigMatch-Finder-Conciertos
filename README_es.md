@@ -57,7 +57,11 @@ Para mejorar constantemente la experiencia del usuario, el proyecto está abiert
 - **[Docker y Docker Compose](https://docs.docker.com/get-docker/)**
 
 ### 👷 Configuración inicial
-Clona el repositorio y crea el archivo `backend/.env` tomando como referencia la plantilla [`backend/.env.example`](backend/.env.example)<!-- (registra las credenciales de PostgreSQL, Spotify y Ticketmaster) -->. Luego, despliega las instrucciones según tu sistema operativo:
+Clona el repositorio y crea los archivos correspondientes a variables de entorno:
+- `backend/.env` tomando como referencia la plantilla [`backend/.env.example`](backend/.env.example).
+- `frontend/.env` tomando como referencia la plantilla [`frontend/.env.example`](frontend/.env.example).
+
+Luego, despliega las instrucciones según tu sistema operativo:
 
 > **Nota:** Si trabajas desde **WSL 2**, sigue los comandos de la pestaña de **Linux** y asegúrate de habilitar la integración con WSL en *Docker Desktop > Settings > Resources > WSL Integration*.
 
@@ -148,7 +152,7 @@ cd frontend
 npm run dev
 ```
 
-Una vez activos los servicios, la aplicación estará disponible en [`http://localhost:5173`](http://localhost:5173) y la documentación interactiva de la API (Swagger) en [`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs).
+Una vez activos los servicios, con la configuración por defecto la aplicación estará disponible en [`http://localhost:5173`](http://localhost:5173) y la documentación interactiva de la API (Swagger) en [`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs). En caso de haber modificado los puertos o hosts para las variables de entorno, consulta las rutas establecidas localmente.
 
 > **Nota:** Al finalizar, detén el contenedor de la base de datos ejecutando `docker compose stop` dentro de `backend/` (o `docker compose down` para eliminar el contenedor conservando los datos del volumen).
 

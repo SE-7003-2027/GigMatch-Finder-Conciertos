@@ -55,7 +55,11 @@ To continuously improve the user experience, the project is open to contribution
 - **[Docker and Docker Compose](https://docs.docker.com/get-docker/)**
 
 ### 👷 Initial Setup
-Clone the repository and create the `backend/.env` file using the [`backend/.env.example`](backend/.env.example) template as a reference. Then, expand the instructions for your operating system:
+Clone the repository and create the environment variable files:
+- `backend/.env` file using the [`backend/.env.example`](backend/.env.example) template as a reference. 
+- `frontend/.env` file using the [`frontend/.env.example`](frontend/.env.example) template as a reference. 
+
+Then, expand the instructions for your operating system:
 
 > **Note:** If your workflow uses **WSL 2**, follow the commands under the **Linux** tab and make sure to enable WSL integration in *Docker Desktop > Settings > Resources > WSL Integration*.
 
@@ -142,7 +146,7 @@ cd frontend
 npm run dev
 ```
 
-Once the services are running, the application will be available at [`http://localhost:5173`](http://localhost:5173) and the interactive API documentation (Swagger) at [`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs).
+Once the services are running, with the default configuration the application will be available at [`http://localhost:5173`](http://localhost:5173) and the interactive API documentation (Swagger) at [`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs). If you modified the ports or hosts in your environment variables, refer to the URLs configured locally.
 
 > **Note:** When finished, stop the database container by running `docker compose stop` inside `backend/` (or `docker compose down` to remove the container while preserving the volume data).
 
