@@ -1,13 +1,23 @@
+import { lanzarErrorHttp } from './errorService.js';
+
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+const ID_SERVICE = 'concerts';
+const isDev = import.meta.env.DEV;
 
 /**
  * Formatea una fecha ISO (ej. "2026-09-25T20:00:00Z") a texto legible en español.
+ * Si no se recibe la informacion esperada o se recibe como formato invalido, 
+ * devuelve de manera generica `FECHA POR CONFIRMAR`
  */
 function formatearFecha(fechaIso) {
     if (!fechaIso) return 'FECHA POR CONFIRMAR';
     const fecha = new Date(fechaIso);
-    if (Number.isNaN(fecha.getTime())) return fechaIso.toUpperCase();
-
+    if (Number.isNaN(fecha.getTime())) {
+        if (isDev) {
+            console.warn(`[${ID_SERVICE}] Fecha ISO recibida en formato inválido:`, fechaIso);
+        }
+        return 'FECHA POR CONFIRMAR';
+    }
     return fecha
         .toLocaleDateString('es-MX', {
             day: '2-digit',
@@ -18,7 +28,7 @@ function formatearFecha(fechaIso) {
 }
 
 /**
- * Adapta un concierto del backend al formato visual de FichaConcierto.
+ * Adapta un concierto obtenido desde backend al formato visual de `FichaConcierto`.
  */
 function mapearConcierto(evento, index, origen) {
     const sedePartes = [evento.recinto, evento.ciudad].filter(Boolean);
@@ -42,8 +52,12 @@ export async function getConciertosUsuario(idSpotify, ubicacion) {
 
     const response = await fetch(`${BACKEND_URL}/api/concerts/${idSpotify}/${tipo}`);
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Error al obtener conciertos de tus artistas.');
+        await lanzarErrorHttp(
+            ID_SERVICE,
+            response,
+            'Error al obtener conciertos de tus artistas.',
+            `getConciertosUsuario(${tipo})`
+        );
     }
 
     const data = await response.json();
@@ -66,8 +80,12 @@ export async function getConciertosDiscovery(idSpotify, ubicacion) {
 
     const response = await fetch(`${BACKEND_URL}/api/events/discovery?${params.toString()}`);
     if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Error al obtener recomendaciones de conciertos.');
+        await lanzarErrorHttp(
+            ID_SERVICE,
+            response,
+            'Error al obtener recomendaciones de conciertos.',
+            'getConciertosDiscovery'
+        );
     }
 
     const data = await response.json();
